@@ -16,9 +16,9 @@ import java.util.*;
 public class TrendingService {
 
     public enum PopularityCategory {
-        TRENDING("🔥 Trending"),
-        POPULAR("📈 Popular"),
-        LESS_POPULAR("📉 Less Popular");
+        TRENDING("Trending"),
+        POPULAR("Popular"),
+        LESS_POPULAR("Less Popular");
 
         private final String label;
 
