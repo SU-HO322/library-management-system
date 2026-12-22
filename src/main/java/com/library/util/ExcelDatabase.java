@@ -25,6 +25,7 @@ public final class ExcelDatabase {
     public static final String SHEET_BOOKS = "Books";
     public static final String SHEET_STUDENTS = "Students";
     public static final String SHEET_ISSUES = "Issues";
+    public static final String SHEET_UPVOTES = "Upvotes";
 
     private static final Object LOCK = new Object();
 
@@ -35,6 +36,7 @@ public final class ExcelDatabase {
             Path dbPath = Paths.get(DB_FILE_PATH);
             if (Files.exists(dbPath)) {
                 ensureStudentPasswordColumn(dbPath);
+                ensureUpvotesSheet(dbPath);
                 return;
             }
             try {
@@ -77,6 +79,30 @@ public final class ExcelDatabase {
             }
         } catch (IOException e) {
             throw new RuntimeException("Failed to migrate Students sheet schema", e);
+        }
+    }
+
+    private static void ensureUpvotesSheet(Path dbPath) {
+        try (FileInputStream fis = new FileInputStream(dbPath.toFile());
+             Workbook wb = new XSSFWorkbook(fis)) {
+            if (wb.getSheet(SHEET_UPVOTES) != null) return;
+            CellStyle headerStyle = wb.createCellStyle();
+            Font font = wb.createFont();
+            font.setBold(true);
+            headerStyle.setFont(font);
+            headerStyle.setFillForegroundColor(IndexedColors.PALE_BLUE.getIndex());
+            headerStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+
+            Sheet upvotes = wb.createSheet(SHEET_UPVOTES);
+            createHeader(upvotes, headerStyle, "id", "book_id", "user_key", "created_at");
+            for (int c = 0; c < 4; c++) {
+                upvotes.autoSizeColumn(c);
+            }
+            try (FileOutputStream fos = new FileOutputStream(dbPath.toFile())) {
+                wb.write(fos);
+            }
+        } catch (IOException e) {
+            throw new RuntimeException("Failed to migrate Upvotes sheet schema", e);
         }
     }
 
@@ -244,7 +270,21 @@ public final class ExcelDatabase {
         // Active normal loan for Student 5
         addRow(issues, 6, 7, 5, today.minusDays(2).toString(), today.plusDays(12).toString(), "", "ISSUED", 0.0, false);
 
-        for (Sheet sheet : new Sheet[]{admins, books, students, issues}) {
+        // 5. Upvotes sheet
+        Sheet upvotes = wb.createSheet(SHEET_UPVOTES);
+        createHeader(upvotes, headerStyle, "id", "book_id", "user_key", "created_at");
+        addRow(upvotes, 1, 3, "STUDENT:2", today.minusDays(1).atStartOfDay().toString());
+        addRow(upvotes, 2, 3, "STUDENT:3", today.minusDays(1).atStartOfDay().toString());
+        addRow(upvotes, 3, 3, "STUDENT:4", today.atStartOfDay().toString());
+        addRow(upvotes, 4, 3, "STUDENT:5", today.atStartOfDay().toString());
+        addRow(upvotes, 5, 1, "STUDENT:2", today.minusDays(20).atStartOfDay().toString());
+        addRow(upvotes, 6, 1, "STUDENT:3", today.minusDays(18).atStartOfDay().toString());
+        addRow(upvotes, 7, 1, "STUDENT:4", today.minusDays(15).atStartOfDay().toString());
+        addRow(upvotes, 8, 8, "STUDENT:1", today.minusDays(2).atStartOfDay().toString());
+        addRow(upvotes, 9, 8, "STUDENT:2", today.minusDays(1).atStartOfDay().toString());
+        addRow(upvotes, 10, 6, "STUDENT:5", today.minusDays(30).atStartOfDay().toString());
+
+        for (Sheet sheet : new Sheet[]{admins, books, students, issues, upvotes}) {
             int cols = sheet.getRow(0).getLastCellNum();
             for (int c = 0; c < cols; c++) {
                 sheet.autoSizeColumn(c);

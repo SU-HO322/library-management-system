@@ -13,73 +13,91 @@ import java.util.Optional;
  * Separate Student Login and Registration screen backed by the shared Students Excel sheet.
  */
 public class StudentAuthFrame extends JFrame {
-    private static final Color TEAL_ACCENT = new Color(18, 128, 108);
-
     private final StudentDAO studentDAO = new StudentDAO();
 
     // Login fields
-    private final JTextField loginIdentifierField = new JTextField(20);
-    private final JPasswordField loginPasswordField = new JPasswordField(20);
+    private final ModernComponents.RoundedTextField loginIdentifierField =
+            new ModernComponents.RoundedTextField(20, "USN or Email", Theme.STUDENT_PRIMARY);
+    private final ModernComponents.RoundedPasswordField loginPasswordField =
+            new ModernComponents.RoundedPasswordField(20, Theme.STUDENT_PRIMARY);
 
     // Registration fields
-    private final JTextField regUsnField = new JTextField(18);
-    private final JTextField regNameField = new JTextField(18);
+    private final ModernComponents.RoundedTextField regUsnField =
+            new ModernComponents.RoundedTextField(18, "e.g. 1DT25CI097", Theme.STUDENT_PRIMARY);
+    private final ModernComponents.RoundedTextField regNameField =
+            new ModernComponents.RoundedTextField(18, "Full name", Theme.STUDENT_PRIMARY);
     private final JComboBox<String> regDeptCombo = new JComboBox<>(new String[]{
             "CSE-AIML", "CSE", "ISE", "ECE", "EEE", "ME", "Civil"
     });
-    private final JTextField regEmailField = new JTextField(18);
-    private final JTextField regPhoneField = new JTextField(18);
-    private final JPasswordField regPasswordField = new JPasswordField(18);
-    private final JPasswordField regConfirmField = new JPasswordField(18);
+    private final ModernComponents.RoundedTextField regEmailField =
+            new ModernComponents.RoundedTextField(18, "student@college.edu", Theme.STUDENT_PRIMARY);
+    private final ModernComponents.RoundedTextField regPhoneField =
+            new ModernComponents.RoundedTextField(18, "10-digit number", Theme.STUDENT_PRIMARY);
+    private final ModernComponents.RoundedPasswordField regPasswordField =
+            new ModernComponents.RoundedPasswordField(18, Theme.STUDENT_PRIMARY);
+    private final ModernComponents.RoundedPasswordField regConfirmField =
+            new ModernComponents.RoundedPasswordField(18, Theme.STUDENT_PRIMARY);
 
     public StudentAuthFrame() {
         setTitle("Library Management System - Student Portal");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(520, 480);
+        setSize(560, 540);
+        setMinimumSize(new Dimension(460, 480));
         setLocationRelativeTo(null);
-        setResizable(false);
 
-        JPanel root = new JPanel(new BorderLayout(10, 10));
-        root.setBackground(new Color(244, 247, 252));
-        root.setBorder(new EmptyBorder(14, 18, 14, 18));
+        JPanel root = new JPanel(new BorderLayout(0, 14));
+        root.setBackground(Theme.BG_CANVAS);
+        root.setBorder(new EmptyBorder(18, 24, 16, 24));
 
         // Header
         JPanel headerPanel = new JPanel(new BorderLayout());
         headerPanel.setOpaque(false);
-        JLabel header = new JLabel("Student Portal", SwingConstants.LEFT);
-        header.setFont(new Font("Segoe UI", Font.BOLD, 20));
-        header.setForeground(TEAL_ACCENT);
 
-        JButton backBtn = new JButton("<- Back to Roles");
-        backBtn.setFocusPainted(false);
+        JPanel titleGroup = new JPanel(new BorderLayout(0, 2));
+        titleGroup.setOpaque(false);
+        JLabel header = new JLabel("Student Portal");
+        header.setFont(Theme.FONT_TITLE);
+        header.setForeground(Theme.STUDENT_PRIMARY);
+        JLabel subtitle = new JLabel("Sign in or create a student library account");
+        subtitle.setFont(Theme.FONT_SMALL);
+        subtitle.setForeground(Theme.TEXT_SECONDARY);
+        titleGroup.add(header, BorderLayout.NORTH);
+        titleGroup.add(subtitle, BorderLayout.SOUTH);
+
+        ModernComponents.RoundedButton backBtn = ModernComponents.secondaryButton("← Back to Roles");
         backBtn.addActionListener(e -> {
             dispose();
             SwingUtilities.invokeLater(() -> new RoleSelectionFrame().setVisible(true));
         });
-        headerPanel.add(header, BorderLayout.WEST);
+        headerPanel.add(titleGroup, BorderLayout.WEST);
         headerPanel.add(backBtn, BorderLayout.EAST);
         root.add(headerPanel, BorderLayout.NORTH);
 
-        // Tabs for Login and Register
+        // Card wrapping tabbed pane
+        ModernComponents.RoundedPanel card = new ModernComponents.RoundedPanel(
+                new BorderLayout(), Theme.RADIUS_MD, Theme.BG_SURFACE, Theme.BORDER_LIGHT);
+        card.setBorder(new EmptyBorder(12, 16, 16, 16));
+
         JTabbedPane tabs = new JTabbedPane();
-        tabs.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        ModernComponents.styleTabbedPane(tabs, Theme.STUDENT_PRIMARY, Theme.STUDENT_SOFT);
         tabs.addTab("Student Login", buildLoginPanel());
-        tabs.addTab("New Student Registration", buildRegisterPanel());
+        tabs.addTab("New Registration", buildRegisterPanel());
 
-        root.add(tabs, BorderLayout.CENTER);
+        card.add(tabs, BorderLayout.CENTER);
+        root.add(card, BorderLayout.CENTER);
 
-        JLabel dbHint = new JLabel("Excel DB: " + ExcelDatabase.DB_FILE_PATH, SwingConstants.CENTER);
-        dbHint.setFont(new Font("Segoe UI", Font.ITALIC, 11));
-        dbHint.setForeground(Color.DARK_GRAY);
+        JLabel dbHint = new JLabel("Database: " + ExcelDatabase.DB_FILE_PATH, SwingConstants.CENTER);
+        dbHint.setFont(Theme.FONT_CAPTION);
+        dbHint.setForeground(Theme.TEXT_MUTED);
         root.add(dbHint, BorderLayout.SOUTH);
 
         setContentPane(root);
     }
 
     private JPanel buildLoginPanel() {
-        JPanel panel = new JPanel(new BorderLayout(10, 10));
-        panel.setBackground(Color.WHITE);
-        panel.setBorder(new EmptyBorder(24, 24, 24, 24));
+        JPanel panel = new JPanel(new BorderLayout(10, 12));
+        panel.setBackground(Theme.BG_SURFACE);
+        panel.setBorder(new EmptyBorder(24, 20, 16, 20));
 
         JPanel form = new JPanel(new GridBagLayout());
         form.setOpaque(false);
@@ -88,29 +106,30 @@ public class StudentAuthFrame extends JFrame {
         gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.anchor = GridBagConstraints.WEST;
 
-        gbc.gridx = 0; gbc.gridy = 0;
-        form.add(new JLabel("USN or Email:"), gbc);
-        gbc.gridx = 1;
+        gbc.gridx = 0; gbc.gridy = 0; gbc.weightx = 0;
+        JLabel idLbl = new JLabel("USN or Email");
+        idLbl.setFont(Theme.FONT_BODY_BOLD);
+        form.add(idLbl, gbc);
+        gbc.gridx = 1; gbc.weightx = 1;
         form.add(loginIdentifierField, gbc);
 
-        gbc.gridx = 0; gbc.gridy = 1;
-        form.add(new JLabel("Password:"), gbc);
-        gbc.gridx = 1;
+        gbc.gridx = 0; gbc.gridy = 1; gbc.weightx = 0;
+        JLabel pwLbl = new JLabel("Password");
+        pwLbl.setFont(Theme.FONT_BODY_BOLD);
+        form.add(pwLbl, gbc);
+        gbc.gridx = 1; gbc.weightx = 1;
         form.add(loginPasswordField, gbc);
 
-        JLabel hint = new JLabel("Sample Student: 1DT25CI097  |  Default Password: student123", SwingConstants.CENTER);
-        hint.setFont(new Font("Segoe UI", Font.ITALIC, 11));
-        hint.setForeground(new Color(95, 105, 120));
+        JLabel hint = new JLabel("Sample Student: 1DT25CI097  •  Default Password: student123", SwingConstants.CENTER);
+        hint.setFont(Theme.FONT_CAPTION);
+        hint.setForeground(Theme.TEXT_MUTED);
         gbc.gridx = 0; gbc.gridy = 2; gbc.gridwidth = 2;
+        gbc.insets = new Insets(12, 6, 0, 6);
         form.add(hint, gbc);
 
-        JButton loginBtn = new JButton("Login to Student Dashboard");
-        loginBtn.setFont(new Font("Segoe UI", Font.BOLD, 14));
-        loginBtn.setBackground(TEAL_ACCENT);
-        loginBtn.setForeground(Color.WHITE);
-        loginBtn.setFocusPainted(false);
+        ModernComponents.RoundedButton loginBtn = ModernComponents.primaryButton(
+                "Login to Student Dashboard", Theme.STUDENT_PRIMARY, Theme.STUDENT_HOVER);
         loginBtn.addActionListener(e -> handleLogin());
-
         loginPasswordField.addActionListener(e -> handleLogin());
 
         JPanel btnWrap = new JPanel(new FlowLayout(FlowLayout.CENTER));
@@ -124,10 +143,11 @@ public class StudentAuthFrame extends JFrame {
 
     private JPanel buildRegisterPanel() {
         JPanel panel = new JPanel(new BorderLayout(10, 10));
-        panel.setBackground(Color.WHITE);
-        panel.setBorder(new EmptyBorder(14, 22, 14, 22));
+        panel.setBackground(Theme.BG_SURFACE);
+        panel.setBorder(new EmptyBorder(14, 18, 12, 18));
 
         regDeptCombo.setEditable(true);
+        ModernComponents.styleComboBox(regDeptCombo);
 
         JPanel form = new JPanel(new GridBagLayout());
         form.setOpaque(false);
@@ -136,33 +156,36 @@ public class StudentAuthFrame extends JFrame {
         gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.anchor = GridBagConstraints.WEST;
 
-        addRow(form, gbc, 0, "USN:*", regUsnField);
-        addRow(form, gbc, 1, "Full Name:*", regNameField);
-        addRow(form, gbc, 2, "Department:*", regDeptCombo);
-        addRow(form, gbc, 3, "Email:*", regEmailField);
-        addRow(form, gbc, 4, "Phone:*", regPhoneField);
-        addRow(form, gbc, 5, "Password:*", regPasswordField);
-        addRow(form, gbc, 6, "Confirm Password:*", regConfirmField);
+        addRow(form, gbc, 0, "USN*", regUsnField);
+        addRow(form, gbc, 1, "Full Name*", regNameField);
+        addRow(form, gbc, 2, "Department*", regDeptCombo);
+        addRow(form, gbc, 3, "Email*", regEmailField);
+        addRow(form, gbc, 4, "Phone*", regPhoneField);
+        addRow(form, gbc, 5, "Password*", regPasswordField);
+        addRow(form, gbc, 6, "Confirm Password*", regConfirmField);
 
-        JButton registerBtn = new JButton("Register & Open Dashboard");
-        registerBtn.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        registerBtn.setBackground(new Color(25, 95, 175));
-        registerBtn.setForeground(Color.WHITE);
-        registerBtn.setFocusPainted(false);
+        ModernComponents.RoundedButton registerBtn = ModernComponents.primaryButton(
+                "Register & Open Dashboard", Theme.ADMIN_PRIMARY, Theme.ADMIN_HOVER);
         registerBtn.addActionListener(e -> handleRegister());
 
         JPanel btnWrap = new JPanel(new FlowLayout(FlowLayout.CENTER));
         btnWrap.setOpaque(false);
         btnWrap.add(registerBtn);
 
-        panel.add(form, BorderLayout.CENTER);
+        JScrollPane scroll = new JScrollPane(form);
+        scroll.setBorder(null);
+        scroll.getViewport().setBackground(Theme.BG_SURFACE);
+
+        panel.add(scroll, BorderLayout.CENTER);
         panel.add(btnWrap, BorderLayout.SOUTH);
         return panel;
     }
 
     private void addRow(JPanel form, GridBagConstraints gbc, int row, String label, JComponent field) {
         gbc.gridx = 0; gbc.gridy = row; gbc.weightx = 0.0;
-        form.add(new JLabel(label), gbc);
+        JLabel lbl = new JLabel(label);
+        lbl.setFont(Theme.FONT_SMALL_BOLD);
+        form.add(lbl, gbc);
         gbc.gridx = 1; gbc.weightx = 1.0;
         form.add(field, gbc);
     }

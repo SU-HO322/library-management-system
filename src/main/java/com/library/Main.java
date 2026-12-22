@@ -1,6 +1,7 @@
 package com.library;
 
 import com.library.ui.RoleSelectionFrame;
+import com.library.ui.Theme;
 import com.library.util.ExcelDatabase;
 
 import javax.swing.*;
@@ -18,6 +19,7 @@ public class Main {
             } catch (Exception ignored) {
                 // Fall back to default Swing LookAndFeel
             }
+            Theme.applyGlobalDefaults();
             new RoleSelectionFrame().setVisible(true);
         });
     }

@@ -16,21 +16,33 @@ import java.util.List;
  */
 public class SearchPanel extends JPanel {
     private final BookDAO bookDAO;
-    private final JTextField searchField = new JTextField(28);
+    private final ModernComponents.RoundedTextField searchField =
+            new ModernComponents.RoundedTextField(28, "Search by title, author, category, or barcode...", Theme.ADMIN_PRIMARY);
     private final DefaultTableModel tableModel;
+    private final JLabel countLabel = new JLabel();
 
     public SearchPanel(BookDAO bookDAO) {
         this.bookDAO = bookDAO;
-        setLayout(new BorderLayout(10, 10));
-        setBorder(new EmptyBorder(12, 12, 12, 12));
+        setLayout(new BorderLayout(0, 12));
+        setBackground(Theme.BG_CANVAS);
+        setBorder(new EmptyBorder(12, 4, 4, 4));
 
-        JPanel top = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 6));
-        top.setBorder(BorderFactory.createTitledBorder("Search Books (Title, Author, Category, or Barcode)"));
-        top.add(new JLabel("Search Query:"));
-        top.add(searchField);
-        JButton clearBtn = new JButton("Clear");
+        ModernComponents.RoundedPanel topCard = ModernComponents.createSectionCard("Search Books");
+        JPanel bar = new JPanel(new WrapLayout(FlowLayout.LEFT, 10, 4));
+        bar.setOpaque(false);
+
+        bar.add(searchField);
+        ModernComponents.RoundedButton clearBtn = ModernComponents.secondaryButton("Clear");
+        clearBtn.setFont(Theme.FONT_SMALL_BOLD);
         clearBtn.addActionListener(e -> searchField.setText(""));
-        top.add(clearBtn);
+        bar.add(clearBtn);
+
+        countLabel.setFont(Theme.FONT_SMALL);
+        countLabel.setForeground(Theme.TEXT_MUTED);
+        bar.add(countLabel);
+
+        topCard.add(bar, BorderLayout.CENTER);
+        add(topCard, BorderLayout.NORTH);
 
         searchField.getDocument().addDocumentListener(new DocumentListener() {
             @Override public void insertUpdate(DocumentEvent e) { performSearch(); }
@@ -38,16 +50,17 @@ public class SearchPanel extends JPanel {
             @Override public void changedUpdate(DocumentEvent e) { performSearch(); }
         });
 
-        add(top, BorderLayout.NORTH);
-
         tableModel = new DefaultTableModel(
                 new Object[]{"ID", "Barcode", "Title", "Author", "Category", "Total", "Available", "Status"}, 0) {
             @Override
             public boolean isCellEditable(int row, int column) { return false; }
         };
         JTable table = new JTable(tableModel);
-        table.setRowHeight(24);
-        add(new JScrollPane(table), BorderLayout.CENTER);
+        ModernComponents.styleTable(table, Theme.ADMIN_SOFT);
+
+        ModernComponents.RoundedPanel tableCard = ModernComponents.createSectionCard(null);
+        tableCard.add(ModernComponents.wrapScroll(table), BorderLayout.CENTER);
+        add(tableCard, BorderLayout.CENTER);
 
         refresh();
     }
@@ -66,5 +79,6 @@ public class SearchPanel extends JPanel {
                     b.getCategory(), b.getTotalCopies(), b.getAvailableCopies(), status
             });
         }
+        countLabel.setText(results.size() + " result(s)");
     }
 }

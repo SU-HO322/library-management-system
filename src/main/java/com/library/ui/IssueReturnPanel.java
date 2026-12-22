@@ -19,8 +19,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
- * Module 4: Book Issue and Return + Innovation 1 (Smart Barcode Scanning)
- * + Innovation 2 (Intelligent Book Recommendation).
+ * Module 4: Book Issue and Return + Smart Barcode Scanning + Intelligent Book Recommendation.
  */
 public class IssueReturnPanel extends JPanel {
     private final BookDAO bookDAO;
@@ -30,7 +29,8 @@ public class IssueReturnPanel extends JPanel {
     private final RecommendationService recommendationService;
     private final Runnable onDataChanged;
 
-    private final JTextField barcodeScanField = new JTextField(16);
+    private final ModernComponents.RoundedTextField barcodeScanField =
+            new ModernComponents.RoundedTextField(16, "Scan or type barcode...", Theme.ADMIN_PRIMARY);
     private final JComboBox<Book> bookCombo = new JComboBox<>();
     private final JComboBox<Student> studentCombo = new JComboBox<>();
     private final JLabel scanStatusLabel = new JLabel("Ready to scan book barcode (USB scanner or type + Enter).");
@@ -49,59 +49,78 @@ public class IssueReturnPanel extends JPanel {
         this.recommendationService = recommendationService;
         this.onDataChanged = onDataChanged;
 
-        setLayout(new BorderLayout(10, 10));
-        setBorder(new EmptyBorder(12, 12, 12, 12));
+        setLayout(new BorderLayout(0, 12));
+        setBackground(Theme.BG_CANVAS);
+        setBorder(new EmptyBorder(12, 4, 4, 4));
 
-        // Top Panel: Smart Barcode Scanner + Issue/Return Controls
-        JPanel topPanel = new JPanel(new BorderLayout(8, 8));
+        // Top Panel: Smart Barcode Scanner + Issue/Return Cards
+        JPanel topPanel = new JPanel(new BorderLayout(0, 10));
+        topPanel.setOpaque(false);
 
-        JPanel scanPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 6));
-        scanPanel.setBorder(BorderFactory.createTitledBorder("Smart Barcode Scanner (Innovation 1)"));
-        scanPanel.add(new JLabel("Scan / Enter Barcode:"));
-        scanPanel.add(barcodeScanField);
-        JButton scanLookupBtn = new JButton("Lookup Barcode");
-        JButton simulateScanBtn = new JButton("Simulate Scan");
-        scanPanel.add(scanLookupBtn);
-        scanPanel.add(simulateScanBtn);
-        scanStatusLabel.setForeground(new Color(20, 95, 160));
-        scanPanel.add(scanStatusLabel);
+        ModernComponents.RoundedPanel scanCard = ModernComponents.createSectionCard("Smart Barcode Scanner");
+        JPanel scanBar = new JPanel(new WrapLayout(FlowLayout.LEFT, 10, 4));
+        scanBar.setOpaque(false);
+        scanBar.add(barcodeScanField);
+        ModernComponents.RoundedButton scanLookupBtn =
+                ModernComponents.primaryButton("Lookup Barcode", Theme.ADMIN_PRIMARY, Theme.ADMIN_HOVER);
+        ModernComponents.RoundedButton simulateScanBtn = ModernComponents.secondaryButton("Simulate Scan");
+        scanLookupBtn.setFont(Theme.FONT_SMALL_BOLD);
+        simulateScanBtn.setFont(Theme.FONT_SMALL_BOLD);
+        scanStatusLabel.setFont(Theme.FONT_SMALL);
+        scanStatusLabel.setForeground(Theme.ADMIN_PRIMARY);
+        scanBar.add(scanLookupBtn);
+        scanBar.add(simulateScanBtn);
+        scanBar.add(scanStatusLabel);
+        scanCard.add(scanBar, BorderLayout.CENTER);
 
         barcodeScanField.addActionListener(e -> handleBarcodeScan());
         scanLookupBtn.addActionListener(e -> handleBarcodeScan());
         simulateScanBtn.addActionListener(e -> simulateBarcodeScan());
 
-        JPanel actionPanel = new JPanel(new GridBagLayout());
-        actionPanel.setBorder(BorderFactory.createTitledBorder("Issue & Return Operations"));
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(5, 6, 5, 6);
-        gbc.anchor = GridBagConstraints.WEST;
+        ModernComponents.RoundedPanel actionCard = ModernComponents.createSectionCard("Issue & Return Operations");
+        ModernComponents.styleComboBox(bookCombo);
+        ModernComponents.styleComboBox(studentCombo);
 
-        gbc.gridx = 0; gbc.gridy = 0; actionPanel.add(new JLabel("Book:"), gbc);
-        gbc.gridx = 1; actionPanel.add(bookCombo, gbc);
-        gbc.gridx = 2; actionPanel.add(new JLabel("Student:"), gbc);
-        gbc.gridx = 3; actionPanel.add(studentCombo, gbc);
+        JPanel actionBody = new JPanel(new BorderLayout(0, 8));
+        actionBody.setOpaque(false);
 
-        JButton issueBtn = new JButton("Issue Book (14 Days)");
-        issueBtn.setBackground(new Color(25, 115, 70));
-        issueBtn.setForeground(Color.WHITE);
-        JButton returnBtn = new JButton("Return Selected Book");
-        returnBtn.setBackground(new Color(180, 95, 20));
-        returnBtn.setForeground(Color.WHITE);
+        JPanel actionRow = new JPanel(new WrapLayout(FlowLayout.LEFT, 10, 4));
+        actionRow.setOpaque(false);
 
-        gbc.gridx = 4; actionPanel.add(issueBtn, gbc);
-        gbc.gridx = 5; actionPanel.add(returnBtn, gbc);
+        JLabel bookLbl = new JLabel("Book:");
+        bookLbl.setFont(Theme.FONT_SMALL_BOLD);
+        bookLbl.setForeground(Theme.TEXT_SECONDARY);
 
-        recLabel.setFont(new Font("Segoe UI", Font.ITALIC, 12));
-        recLabel.setForeground(new Color(60, 60, 120));
-        gbc.gridx = 0; gbc.gridy = 1; gbc.gridwidth = 6;
-        actionPanel.add(recLabel, gbc);
+        JLabel studentLbl = new JLabel("Student:");
+        studentLbl.setFont(Theme.FONT_SMALL_BOLD);
+        studentLbl.setForeground(Theme.TEXT_SECONDARY);
+
+        ModernComponents.RoundedButton issueBtn =
+                ModernComponents.primaryButton("Issue Book (14 Days)", Theme.SUCCESS, new Color(22, 163, 74));
+        ModernComponents.RoundedButton returnBtn =
+                ModernComponents.primaryButton("Return Selected", new Color(180, 83, 9), new Color(217, 119, 6));
+
+        actionRow.add(bookLbl);
+        actionRow.add(bookCombo);
+        actionRow.add(studentLbl);
+        actionRow.add(studentCombo);
+        actionRow.add(issueBtn);
+        actionRow.add(returnBtn);
+
+        recLabel.setFont(Theme.FONT_SMALL);
+        recLabel.setForeground(Theme.TEXT_SECONDARY);
+        recLabel.setBorder(new EmptyBorder(0, 4, 0, 0));
+
+        actionBody.add(actionRow, BorderLayout.CENTER);
+        actionBody.add(recLabel, BorderLayout.SOUTH);
+        actionCard.add(actionBody, BorderLayout.CENTER);
 
         studentCombo.addActionListener(e -> updateRecommendationBanner());
         issueBtn.addActionListener(e -> issueSelectedBook());
         returnBtn.addActionListener(e -> returnSelectedRecord());
 
-        topPanel.add(scanPanel, BorderLayout.NORTH);
-        topPanel.add(actionPanel, BorderLayout.CENTER);
+        topPanel.add(scanCard, BorderLayout.NORTH);
+        topPanel.add(actionCard, BorderLayout.CENTER);
         add(topPanel, BorderLayout.NORTH);
 
         // Issues Table
@@ -112,9 +131,12 @@ public class IssueReturnPanel extends JPanel {
             public boolean isCellEditable(int row, int column) { return false; }
         };
         issueTable = new JTable(issueTableModel);
-        issueTable.setRowHeight(24);
+        ModernComponents.styleTable(issueTable, Theme.ADMIN_SOFT);
         issueTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        add(new JScrollPane(issueTable), BorderLayout.CENTER);
+
+        ModernComponents.RoundedPanel tableCard = ModernComponents.createSectionCard("Loan Transactions");
+        tableCard.add(ModernComponents.wrapScroll(issueTable), BorderLayout.CENTER);
+        add(tableCard, BorderLayout.CENTER);
 
         refresh();
     }
@@ -180,7 +202,7 @@ public class IssueReturnPanel extends JPanel {
 
         Optional<Book> found = bookDAO.findByBarcode(code);
         if (found.isEmpty()) {
-            scanStatusLabel.setForeground(Color.RED);
+            scanStatusLabel.setForeground(Theme.DANGER);
             scanStatusLabel.setText("No book found for barcode: " + code);
             return;
         }
@@ -192,7 +214,7 @@ public class IssueReturnPanel extends JPanel {
                 break;
             }
         }
-        scanStatusLabel.setForeground(new Color(20, 120, 50));
+        scanStatusLabel.setForeground(Theme.SUCCESS);
         scanStatusLabel.setText("Scanned: " + book.getTitle() + " (Available: " + book.getAvailableCopies() + "/" + book.getTotalCopies() + ")");
         barcodeScanField.selectAll();
     }
@@ -229,7 +251,7 @@ public class IssueReturnPanel extends JPanel {
         } else {
             String summary = recs.stream()
                     .map(r -> r.book().getTitle() + " [" + r.book().getBarcode() + "]")
-                    .collect(Collectors.joining("  |  "));
+                    .collect(Collectors.joining("  •  "));
             recLabel.setText("Recommended for " + selected.getName() + ": " + summary);
         }
     }

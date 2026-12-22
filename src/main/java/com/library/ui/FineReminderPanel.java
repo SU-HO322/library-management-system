@@ -11,7 +11,7 @@ import java.awt.*;
 import java.util.List;
 
 /**
- * Module 6 + Innovation 3: Automated Fine & Reminder Management.
+ * Module 6: Automated Fine & Reminder Management.
  */
 public class FineReminderPanel extends JPanel {
     private final FineReminderService fineReminderService;
@@ -27,25 +27,32 @@ public class FineReminderPanel extends JPanel {
         this.libraryService = libraryService;
         this.onDataChanged = onDataChanged;
 
-        setLayout(new BorderLayout(10, 10));
-        setBorder(new EmptyBorder(12, 12, 12, 12));
+        setLayout(new BorderLayout(0, 12));
+        setBackground(Theme.BG_CANVAS);
+        setBorder(new EmptyBorder(12, 4, 4, 4));
 
-        JPanel top = new JPanel(new BorderLayout());
-        top.setBorder(BorderFactory.createTitledBorder("Automated Fine & Due-Date Reminders (Rs. " + (int) FineCalculator.FINE_PER_DAY + "/day)"));
-        summaryLabel.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        summaryLabel.setBorder(new EmptyBorder(4, 8, 4, 8));
-        top.add(summaryLabel, BorderLayout.WEST);
+        ModernComponents.RoundedPanel topCard = ModernComponents.createSectionCard(
+                "Automated Fine & Due-Date Reminders (Rs. " + (int) FineCalculator.FINE_PER_DAY + "/day)");
+        JPanel topBody = new JPanel(new BorderLayout(10, 6));
+        topBody.setOpaque(false);
 
-        JPanel btnPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 2));
-        JButton markPaidBtn = new JButton("Mark Fine Paid");
-        JButton previewReminderBtn = new JButton("Preview Reminder Message");
+        summaryLabel.setFont(Theme.FONT_BODY_BOLD);
+        summaryLabel.setForeground(Theme.TEXT_PRIMARY);
+        topBody.add(summaryLabel, BorderLayout.WEST);
+
+        JPanel btnPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        btnPanel.setOpaque(false);
+        ModernComponents.RoundedButton previewReminderBtn = ModernComponents.secondaryButton("Preview Reminder");
+        ModernComponents.RoundedButton markPaidBtn =
+                ModernComponents.primaryButton("Mark Fine Paid", Theme.ADMIN_PRIMARY, Theme.ADMIN_HOVER);
         markPaidBtn.addActionListener(e -> markSelectedPaid());
         previewReminderBtn.addActionListener(e -> previewReminder());
         btnPanel.add(previewReminderBtn);
         btnPanel.add(markPaidBtn);
-        top.add(btnPanel, BorderLayout.EAST);
+        topBody.add(btnPanel, BorderLayout.EAST);
 
-        add(top, BorderLayout.NORTH);
+        topCard.add(topBody, BorderLayout.CENTER);
+        add(topCard, BorderLayout.NORTH);
 
         tableModel = new DefaultTableModel(
                 new Object[]{"Issue ID", "Alert Type", "Student USN", "Student Name", "Email",
@@ -54,9 +61,12 @@ public class FineReminderPanel extends JPanel {
             public boolean isCellEditable(int row, int column) { return false; }
         };
         table = new JTable(tableModel);
-        table.setRowHeight(24);
+        ModernComponents.styleTable(table, Theme.ADMIN_SOFT);
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        add(new JScrollPane(table), BorderLayout.CENTER);
+
+        ModernComponents.RoundedPanel tableCard = ModernComponents.createSectionCard(null);
+        tableCard.add(ModernComponents.wrapScroll(table), BorderLayout.CENTER);
+        add(tableCard, BorderLayout.CENTER);
 
         refresh();
     }
@@ -89,7 +99,7 @@ public class FineReminderPanel extends JPanel {
         }
 
         summaryLabel.setText(String.format(
-                "Overdue: %d   |   Due Soon (<= %d days): %d   |   Total Pending Fines: Rs. %.2f",
+                "Overdue: %d   •   Due Soon (≤ %d days): %d   •   Pending Fines: Rs. %.2f",
                 overdueCount, FineCalculator.REMINDER_DAYS_BEFORE_DUE, dueSoonCount, totalUnpaid));
     }
 

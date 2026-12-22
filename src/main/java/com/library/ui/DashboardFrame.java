@@ -15,7 +15,7 @@ import java.awt.*;
 import java.util.List;
 
 /**
- * Main application dashboard hosting all 6 modules and automated reminder banner.
+ * Main application dashboard hosting all 6 admin modules and automated reminder banner.
  */
 public class DashboardFrame extends JFrame {
     private final BookPanel bookPanel;
@@ -28,9 +28,10 @@ public class DashboardFrame extends JFrame {
     private final JLabel alertBanner = new JLabel();
 
     public DashboardFrame(Admin admin) {
-        setTitle("Library Management System - Dashboard (" + admin.getFullName() + ")");
+        setTitle("Library Management System - Admin Dashboard (" + admin.getFullName() + ")");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(1120, 700);
+        setSize(1180, 740);
+        setMinimumSize(new Dimension(780, 560));
         setLocationRelativeTo(null);
 
         BookDAO bookDAO = new BookDAO();
@@ -42,34 +43,44 @@ public class DashboardFrame extends JFrame {
         this.fineReminderService = new FineReminderService(issueDAO, bookDAO, studentDAO);
 
         JPanel root = new JPanel(new BorderLayout());
+        root.setBackground(Theme.BG_CANVAS);
 
         // Top Header + Automated Reminder Banner
-        JPanel headerPanel = new JPanel(new BorderLayout());
-        headerPanel.setBackground(new Color(20, 60, 115));
-        headerPanel.setBorder(new EmptyBorder(10, 16, 10, 16));
+        JPanel headerPanel = new JPanel(new BorderLayout(12, 0));
+        headerPanel.setBackground(Theme.ADMIN_PRIMARY);
+        headerPanel.setBorder(new EmptyBorder(12, 20, 12, 20));
 
         JLabel title = new JLabel("Library Management System");
-        title.setFont(new Font("Segoe UI", Font.BOLD, 18));
+        title.setFont(new Font(Theme.FONT_FAMILY, Font.BOLD, 19));
         title.setForeground(Color.WHITE);
 
         JPanel rightHeader = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 0));
         rightHeader.setOpaque(false);
-        JLabel adminLabel = new JLabel("Admin: " + admin.getFullName() + "  |  Excel DB: " + ExcelDatabase.DB_FILE_PATH);
-        adminLabel.setForeground(new Color(220, 232, 248));
-        JButton logoutBtn = new JButton("Logout");
+        JLabel adminLabel = new JLabel(admin.getFullName() + "  •  " + ExcelDatabase.DB_FILE_PATH);
+        adminLabel.setFont(Theme.FONT_SMALL);
+        adminLabel.setForeground(new Color(219, 234, 254));
+
+        ModernComponents.RoundedButton refreshBtn = ModernComponents.headerOutlineButton("Refresh");
+        refreshBtn.setFont(Theme.FONT_SMALL_BOLD);
+        refreshBtn.addActionListener(e -> refreshAllPanels());
+
+        ModernComponents.RoundedButton logoutBtn = ModernComponents.headerOutlineButton("Logout");
+        logoutBtn.setFont(Theme.FONT_SMALL_BOLD);
         logoutBtn.addActionListener(e -> {
             dispose();
             SwingUtilities.invokeLater(() -> new RoleSelectionFrame().setVisible(true));
         });
+
         rightHeader.add(adminLabel);
+        rightHeader.add(refreshBtn);
         rightHeader.add(logoutBtn);
 
         headerPanel.add(title, BorderLayout.WEST);
         headerPanel.add(rightHeader, BorderLayout.EAST);
 
         alertBanner.setOpaque(true);
-        alertBanner.setBorder(new EmptyBorder(6, 16, 6, 16));
-        alertBanner.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        alertBanner.setBorder(new EmptyBorder(8, 20, 8, 20));
+        alertBanner.setFont(Theme.FONT_SMALL_BOLD);
 
         JPanel northContainer = new JPanel(new BorderLayout());
         northContainer.add(headerPanel, BorderLayout.NORTH);
@@ -86,11 +97,12 @@ public class DashboardFrame extends JFrame {
         fineReminderPanel = new FineReminderPanel(fineReminderService, libraryService, refreshAll);
 
         JTabbedPane tabs = new JTabbedPane();
-        tabs.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-        tabs.addTab("Issue & Return (Barcode)", issueReturnPanel);
-        tabs.addTab("Book Management", bookPanel);
-        tabs.addTab("Student Management", studentPanel);
-        tabs.addTab("Book Search", searchPanel);
+        ModernComponents.styleTabbedPane(tabs, Theme.ADMIN_PRIMARY, Theme.ADMIN_SOFT);
+        tabs.setBorder(new EmptyBorder(10, 16, 16, 16));
+        tabs.addTab("Issue & Return", issueReturnPanel);
+        tabs.addTab("Books", bookPanel);
+        tabs.addTab("Students", studentPanel);
+        tabs.addTab("Search", searchPanel);
         tabs.addTab("Fines & Reminders", fineReminderPanel);
 
         root.add(tabs, BorderLayout.CENTER);
@@ -114,13 +126,13 @@ public class DashboardFrame extends JFrame {
         long dueSoon = alerts.stream().filter(a -> "DUE_SOON".equals(a.reminderType())).count();
 
         if (overdue > 0 || dueSoon > 0) {
-            alertBanner.setBackground(new Color(255, 243, 205));
-            alertBanner.setForeground(new Color(133, 100, 4));
+            alertBanner.setBackground(Theme.WARNING_BG);
+            alertBanner.setForeground(Theme.WARNING);
             alertBanner.setText("Automated Reminder: " + overdue + " overdue book(s) and " + dueSoon
                     + " book(s) due soon. Check the 'Fines & Reminders' tab.");
         } else {
-            alertBanner.setBackground(new Color(212, 237, 218));
-            alertBanner.setForeground(new Color(21, 87, 36));
+            alertBanner.setBackground(Theme.SUCCESS_BG);
+            alertBanner.setForeground(Theme.SUCCESS);
             alertBanner.setText("Automated Reminder: All active loans are on schedule.");
         }
     }

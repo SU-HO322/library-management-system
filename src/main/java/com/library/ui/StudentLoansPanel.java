@@ -34,19 +34,14 @@ public class StudentLoansPanel extends JPanel {
         this.issueDAO = issueDAO;
         this.bookDAO = bookDAO;
 
-        setLayout(new BorderLayout(10, 10));
-        setBackground(new Color(246, 248, 252));
-        setBorder(new EmptyBorder(12, 12, 12, 12));
+        setLayout(new BorderLayout(0, 12));
+        setBackground(Theme.BG_CANVAS);
+        setBorder(new EmptyBorder(12, 4, 4, 4));
 
-        JPanel top = new JPanel(new BorderLayout());
-        top.setBackground(Color.WHITE);
-        top.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createTitledBorder("My Active Loans & Fines Summary"),
-                new EmptyBorder(6, 10, 6, 10)
-        ));
-        fineSummaryLabel.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        top.add(fineSummaryLabel, BorderLayout.CENTER);
-        add(top, BorderLayout.NORTH);
+        ModernComponents.RoundedPanel topCard = ModernComponents.createSectionCard("Active Loans & Fines Summary");
+        fineSummaryLabel.setFont(Theme.FONT_BODY_BOLD);
+        topCard.add(fineSummaryLabel, BorderLayout.CENTER);
+        add(topCard, BorderLayout.NORTH);
 
         activeTableModel = new DefaultTableModel(
                 new Object[]{"Barcode", "Book Title", "Issue Date", "Due Date", "Timeline / Status", "Accrued Fine (Rs.)"}, 0) {
@@ -54,12 +49,10 @@ public class StudentLoansPanel extends JPanel {
             public boolean isCellEditable(int row, int column) { return false; }
         };
         JTable activeTable = new JTable(activeTableModel);
-        activeTable.setRowHeight(26);
-        activeTable.getTableHeader().setFont(new Font("Segoe UI", Font.BOLD, 12));
+        ModernComponents.styleTable(activeTable, Theme.STUDENT_SOFT);
 
-        JPanel activePanel = new JPanel(new BorderLayout());
-        activePanel.setBorder(BorderFactory.createTitledBorder("Currently Borrowed Books"));
-        activePanel.add(new JScrollPane(activeTable), BorderLayout.CENTER);
+        ModernComponents.RoundedPanel activeCard = ModernComponents.createSectionCard("Currently Borrowed Books");
+        activeCard.add(ModernComponents.wrapScroll(activeTable), BorderLayout.CENTER);
 
         unpaidTableModel = new DefaultTableModel(
                 new Object[]{"Book Title", "Due Date", "Return Date", "Pending Fine (Rs.)", "Status"}, 0) {
@@ -67,15 +60,16 @@ public class StudentLoansPanel extends JPanel {
             public boolean isCellEditable(int row, int column) { return false; }
         };
         JTable unpaidTable = new JTable(unpaidTableModel);
-        unpaidTable.setRowHeight(24);
-        unpaidTable.getTableHeader().setFont(new Font("Segoe UI", Font.BOLD, 12));
+        ModernComponents.styleTable(unpaidTable, Theme.STUDENT_SOFT);
 
-        JPanel unpaidPanel = new JPanel(new BorderLayout());
-        unpaidPanel.setBorder(BorderFactory.createTitledBorder("Unpaid Fines from Returned Books (Pay at Library Desk)"));
-        unpaidPanel.add(new JScrollPane(unpaidTable), BorderLayout.CENTER);
+        ModernComponents.RoundedPanel unpaidCard = ModernComponents.createSectionCard("Unpaid Fines (Pay at Library Desk)");
+        unpaidCard.add(ModernComponents.wrapScroll(unpaidTable), BorderLayout.CENTER);
 
-        JSplitPane split = new JSplitPane(JSplitPane.VERTICAL_SPLIT, activePanel, unpaidPanel);
-        split.setResizeWeight(0.65);
+        JSplitPane split = new JSplitPane(JSplitPane.VERTICAL_SPLIT, activeCard, unpaidCard);
+        split.setResizeWeight(0.62);
+        split.setBorder(null);
+        split.setDividerSize(8);
+        split.setBackground(Theme.BG_CANVAS);
         add(split, BorderLayout.CENTER);
 
         refresh();
@@ -127,9 +121,9 @@ public class StudentLoansPanel extends JPanel {
         }
 
         double totalFines = liveFineTotal + unpaidReturnedTotal;
-        fineSummaryLabel.setForeground(totalFines > 0 ? new Color(175, 45, 45) : new Color(21, 105, 50));
+        fineSummaryLabel.setForeground(totalFines > 0 ? Theme.DANGER : Theme.SUCCESS);
         fineSummaryLabel.setText(String.format(
-                "Active Borrowed Books: %d   |   Accrued Overdue Fine: Rs. %.2f   |   Unpaid Past Fines: Rs. %.2f   |   Total Due: Rs. %.2f",
+                "Active Borrowed: %d   •   Accrued Overdue Fine: Rs. %.2f   •   Unpaid Past Fines: Rs. %.2f   •   Total Due: Rs. %.2f",
                 activeCount, liveFineTotal, unpaidReturnedTotal, totalFines));
     }
 }

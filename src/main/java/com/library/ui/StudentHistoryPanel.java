@@ -31,19 +31,15 @@ public class StudentHistoryPanel extends JPanel {
         this.issueDAO = issueDAO;
         this.bookDAO = bookDAO;
 
-        setLayout(new BorderLayout(10, 10));
-        setBackground(new Color(246, 248, 252));
-        setBorder(new EmptyBorder(12, 12, 12, 12));
+        setLayout(new BorderLayout(0, 12));
+        setBackground(Theme.BG_CANVAS);
+        setBorder(new EmptyBorder(12, 4, 4, 4));
 
-        JPanel top = new JPanel(new BorderLayout());
-        top.setBackground(Color.WHITE);
-        top.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createTitledBorder("My Borrowing History"),
-                new EmptyBorder(6, 10, 6, 10)
-        ));
-        summaryLabel.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-        top.add(summaryLabel, BorderLayout.CENTER);
-        add(top, BorderLayout.NORTH);
+        ModernComponents.RoundedPanel topCard = ModernComponents.createSectionCard("Borrowing History");
+        summaryLabel.setFont(Theme.FONT_SMALL);
+        summaryLabel.setForeground(Theme.TEXT_SECONDARY);
+        topCard.add(summaryLabel, BorderLayout.CENTER);
+        add(topCard, BorderLayout.NORTH);
 
         tableModel = new DefaultTableModel(
                 new Object[]{"Issue ID", "Barcode", "Book Title", "Category", "Issue Date", "Due Date", "Return Date", "Status", "Fine (Rs.)", "Fine Status"}, 0) {
@@ -51,11 +47,12 @@ public class StudentHistoryPanel extends JPanel {
             public boolean isCellEditable(int row, int column) { return false; }
         };
         JTable table = new JTable(tableModel);
-        table.setRowHeight(26);
-        table.setFillsViewportHeight(true);
-        table.getTableHeader().setFont(new Font("Segoe UI", Font.BOLD, 12));
+        ModernComponents.styleTable(table, Theme.STUDENT_SOFT);
 
-        add(new JScrollPane(table), BorderLayout.CENTER);
+        ModernComponents.RoundedPanel tableCard = ModernComponents.createSectionCard(null);
+        tableCard.add(ModernComponents.wrapScroll(table), BorderLayout.CENTER);
+        add(tableCard, BorderLayout.CENTER);
+
         refresh();
     }
 
@@ -95,7 +92,7 @@ public class StudentHistoryPanel extends JPanel {
         }
 
         summaryLabel.setText("Total Transactions: " + myHistory.size()
-                + "   |   Returned Books: " + returnedCount
-                + "   |   Currently Active: " + (myHistory.size() - returnedCount));
+                + "   •   Returned Books: " + returnedCount
+                + "   •   Currently Active: " + (myHistory.size() - returnedCount));
     }
 }

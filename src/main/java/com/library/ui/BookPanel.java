@@ -19,53 +19,57 @@ public class BookPanel extends JPanel {
     private final DefaultTableModel tableModel;
     private final JTable table;
 
-    private final JTextField idField = new JTextField(6);
-    private final JTextField barcodeField = new JTextField(12);
-    private final JTextField titleField = new JTextField(18);
-    private final JTextField authorField = new JTextField(15);
-    private final JTextField categoryField = new JTextField(14);
-    private final JTextField totalCopiesField = new JTextField(6);
-    private final JTextField availableCopiesField = new JTextField(6);
+    private final ModernComponents.RoundedTextField idField = new ModernComponents.RoundedTextField(6, "Auto", Theme.ADMIN_PRIMARY);
+    private final ModernComponents.RoundedTextField barcodeField = new ModernComponents.RoundedTextField(12, "e.g. BK1011", Theme.ADMIN_PRIMARY);
+    private final ModernComponents.RoundedTextField titleField = new ModernComponents.RoundedTextField(18, "Book title", Theme.ADMIN_PRIMARY);
+    private final ModernComponents.RoundedTextField authorField = new ModernComponents.RoundedTextField(15, "Author name", Theme.ADMIN_PRIMARY);
+    private final ModernComponents.RoundedTextField categoryField = new ModernComponents.RoundedTextField(14, "Category", Theme.ADMIN_PRIMARY);
+    private final ModernComponents.RoundedTextField totalCopiesField = new ModernComponents.RoundedTextField(6, "0", Theme.ADMIN_PRIMARY);
+    private final ModernComponents.RoundedTextField availableCopiesField = new ModernComponents.RoundedTextField(6, "0", Theme.ADMIN_PRIMARY);
 
     public BookPanel(BookDAO bookDAO, Runnable onDataChanged) {
         this.bookDAO = bookDAO;
         this.onDataChanged = onDataChanged;
 
-        setLayout(new BorderLayout(10, 10));
-        setBorder(new EmptyBorder(12, 12, 12, 12));
+        setLayout(new BorderLayout(0, 12));
+        setBackground(Theme.BG_CANVAS);
+        setBorder(new EmptyBorder(12, 4, 4, 4));
 
-        // Form Panel
+        // Form Card
+        ModernComponents.RoundedPanel formCard = ModernComponents.createSectionCard("Book Details");
         JPanel form = new JPanel(new GridBagLayout());
-        form.setBorder(BorderFactory.createTitledBorder("Book Details"));
+        form.setOpaque(false);
         GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(5, 6, 5, 6);
+        gbc.insets = new Insets(5, 6, 5, 10);
         gbc.anchor = GridBagConstraints.WEST;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
 
         idField.setEditable(false);
 
-        gbc.gridx = 0; gbc.gridy = 0; form.add(new JLabel("ID:"), gbc);
-        gbc.gridx = 1; form.add(idField, gbc);
-        gbc.gridx = 2; form.add(new JLabel("Barcode:*"), gbc);
-        gbc.gridx = 3; form.add(barcodeField, gbc);
-        gbc.gridx = 4; form.add(new JLabel("Category:*"), gbc);
-        gbc.gridx = 5; form.add(categoryField, gbc);
+        gbc.gridx = 0; gbc.gridy = 0; gbc.weightx = 0; form.add(label("ID"), gbc);
+        gbc.gridx = 1; gbc.weightx = 0.2; form.add(idField, gbc);
+        gbc.gridx = 2; gbc.weightx = 0; form.add(label("Barcode*"), gbc);
+        gbc.gridx = 3; gbc.weightx = 0.4; form.add(barcodeField, gbc);
+        gbc.gridx = 4; gbc.weightx = 0; form.add(label("Category*"), gbc);
+        gbc.gridx = 5; gbc.weightx = 0.4; form.add(categoryField, gbc);
 
-        gbc.gridx = 0; gbc.gridy = 1; form.add(new JLabel("Title:*"), gbc);
-        gbc.gridx = 1; gbc.gridwidth = 3; gbc.fill = GridBagConstraints.HORIZONTAL; form.add(titleField, gbc);
-        gbc.gridwidth = 1; gbc.fill = GridBagConstraints.NONE;
-        gbc.gridx = 4; form.add(new JLabel("Author:*"), gbc);
-        gbc.gridx = 5; form.add(authorField, gbc);
+        gbc.gridx = 0; gbc.gridy = 1; gbc.weightx = 0; form.add(label("Title*"), gbc);
+        gbc.gridx = 1; gbc.gridwidth = 3; gbc.weightx = 0.6; form.add(titleField, gbc);
+        gbc.gridwidth = 1;
+        gbc.gridx = 4; gbc.weightx = 0; form.add(label("Author*"), gbc);
+        gbc.gridx = 5; gbc.weightx = 0.4; form.add(authorField, gbc);
 
-        gbc.gridx = 0; gbc.gridy = 2; form.add(new JLabel("Total Copies:*"), gbc);
-        gbc.gridx = 1; form.add(totalCopiesField, gbc);
-        gbc.gridx = 2; form.add(new JLabel("Available Copies:*"), gbc);
-        gbc.gridx = 3; form.add(availableCopiesField, gbc);
+        gbc.gridx = 0; gbc.gridy = 2; gbc.weightx = 0; form.add(label("Total Copies*"), gbc);
+        gbc.gridx = 1; gbc.weightx = 0.2; form.add(totalCopiesField, gbc);
+        gbc.gridx = 2; gbc.weightx = 0; form.add(label("Available*"), gbc);
+        gbc.gridx = 3; gbc.weightx = 0.4; form.add(availableCopiesField, gbc);
 
-        JPanel btnPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
-        JButton addBtn = new JButton("Add Book");
-        JButton updateBtn = new JButton("Update Book");
-        JButton deleteBtn = new JButton("Delete Book");
-        JButton clearBtn = new JButton("Clear");
+        JPanel btnPanel = new JPanel(new WrapLayout(FlowLayout.LEFT, 8, 2));
+        btnPanel.setOpaque(false);
+        ModernComponents.RoundedButton addBtn = ModernComponents.primaryButton("Add Book", Theme.ADMIN_PRIMARY, Theme.ADMIN_HOVER);
+        ModernComponents.RoundedButton updateBtn = ModernComponents.secondaryButton("Update Book");
+        ModernComponents.RoundedButton deleteBtn = ModernComponents.dangerButton("Delete");
+        ModernComponents.RoundedButton clearBtn = ModernComponents.secondaryButton("Clear");
 
         addBtn.addActionListener(e -> addBook());
         updateBtn.addActionListener(e -> updateBook());
@@ -77,12 +81,13 @@ public class BookPanel extends JPanel {
         btnPanel.add(deleteBtn);
         btnPanel.add(clearBtn);
 
-        gbc.gridx = 4; gbc.gridy = 2; gbc.gridwidth = 2;
+        gbc.gridx = 4; gbc.gridy = 2; gbc.gridwidth = 2; gbc.weightx = 0.4;
         form.add(btnPanel, gbc);
 
-        add(form, BorderLayout.NORTH);
+        formCard.add(form, BorderLayout.CENTER);
+        add(formCard, BorderLayout.NORTH);
 
-        // Table
+        // Table Card
         tableModel = new DefaultTableModel(
                 new Object[]{"ID", "Barcode", "Title", "Author", "Category", "Total", "Available"}, 0) {
             @Override
@@ -91,7 +96,7 @@ public class BookPanel extends JPanel {
             }
         };
         table = new JTable(tableModel);
-        table.setRowHeight(24);
+        ModernComponents.styleTable(table, Theme.ADMIN_SOFT);
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         table.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting() && table.getSelectedRow() != -1) {
@@ -99,8 +104,17 @@ public class BookPanel extends JPanel {
             }
         });
 
-        add(new JScrollPane(table), BorderLayout.CENTER);
+        ModernComponents.RoundedPanel tableCard = ModernComponents.createSectionCard("Catalogue Inventory");
+        tableCard.add(ModernComponents.wrapScroll(table), BorderLayout.CENTER);
+        add(tableCard, BorderLayout.CENTER);
         refresh();
+    }
+
+    private JLabel label(String text) {
+        JLabel l = new JLabel(text);
+        l.setFont(Theme.FONT_SMALL_BOLD);
+        l.setForeground(Theme.TEXT_SECONDARY);
+        return l;
     }
 
     public void refresh() {

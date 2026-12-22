@@ -22,49 +22,53 @@ public class StudentPanel extends JPanel {
     private final JTable table;
     private final DefaultTableModel recModel;
 
-    private final JTextField idField = new JTextField(6);
-    private final JTextField usnField = new JTextField(12);
-    private final JTextField nameField = new JTextField(16);
-    private final JTextField deptField = new JTextField(12);
-    private final JTextField emailField = new JTextField(16);
-    private final JTextField phoneField = new JTextField(12);
+    private final ModernComponents.RoundedTextField idField = new ModernComponents.RoundedTextField(6, "Auto", Theme.ADMIN_PRIMARY);
+    private final ModernComponents.RoundedTextField usnField = new ModernComponents.RoundedTextField(12, "e.g. 1DT25CI097", Theme.ADMIN_PRIMARY);
+    private final ModernComponents.RoundedTextField nameField = new ModernComponents.RoundedTextField(16, "Full name", Theme.ADMIN_PRIMARY);
+    private final ModernComponents.RoundedTextField deptField = new ModernComponents.RoundedTextField(12, "Department", Theme.ADMIN_PRIMARY);
+    private final ModernComponents.RoundedTextField emailField = new ModernComponents.RoundedTextField(16, "Email address", Theme.ADMIN_PRIMARY);
+    private final ModernComponents.RoundedTextField phoneField = new ModernComponents.RoundedTextField(12, "Phone number", Theme.ADMIN_PRIMARY);
 
     public StudentPanel(StudentDAO studentDAO, RecommendationService recommendationService, Runnable onDataChanged) {
         this.studentDAO = studentDAO;
         this.recommendationService = recommendationService;
         this.onDataChanged = onDataChanged;
 
-        setLayout(new BorderLayout(10, 10));
-        setBorder(new EmptyBorder(12, 12, 12, 12));
+        setLayout(new BorderLayout(0, 12));
+        setBackground(Theme.BG_CANVAS);
+        setBorder(new EmptyBorder(12, 4, 4, 4));
 
-        // Form Panel
+        // Form Card
+        ModernComponents.RoundedPanel formCard = ModernComponents.createSectionCard("Student Details");
         JPanel form = new JPanel(new GridBagLayout());
-        form.setBorder(BorderFactory.createTitledBorder("Student Details"));
+        form.setOpaque(false);
         GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(5, 6, 5, 6);
+        gbc.insets = new Insets(5, 6, 5, 10);
         gbc.anchor = GridBagConstraints.WEST;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
 
         idField.setEditable(false);
 
-        gbc.gridx = 0; gbc.gridy = 0; form.add(new JLabel("ID:"), gbc);
-        gbc.gridx = 1; form.add(idField, gbc);
-        gbc.gridx = 2; form.add(new JLabel("USN:*"), gbc);
-        gbc.gridx = 3; form.add(usnField, gbc);
-        gbc.gridx = 4; form.add(new JLabel("Name:*"), gbc);
-        gbc.gridx = 5; form.add(nameField, gbc);
+        gbc.gridx = 0; gbc.gridy = 0; gbc.weightx = 0; form.add(label("ID"), gbc);
+        gbc.gridx = 1; gbc.weightx = 0.15; form.add(idField, gbc);
+        gbc.gridx = 2; gbc.weightx = 0; form.add(label("USN*"), gbc);
+        gbc.gridx = 3; gbc.weightx = 0.35; form.add(usnField, gbc);
+        gbc.gridx = 4; gbc.weightx = 0; form.add(label("Name*"), gbc);
+        gbc.gridx = 5; gbc.weightx = 0.5; form.add(nameField, gbc);
 
-        gbc.gridx = 0; gbc.gridy = 1; form.add(new JLabel("Department:*"), gbc);
-        gbc.gridx = 1; form.add(deptField, gbc);
-        gbc.gridx = 2; form.add(new JLabel("Email:"), gbc);
-        gbc.gridx = 3; form.add(emailField, gbc);
-        gbc.gridx = 4; form.add(new JLabel("Phone:"), gbc);
-        gbc.gridx = 5; form.add(phoneField, gbc);
+        gbc.gridx = 0; gbc.gridy = 1; gbc.weightx = 0; form.add(label("Department*"), gbc);
+        gbc.gridx = 1; gbc.weightx = 0.25; form.add(deptField, gbc);
+        gbc.gridx = 2; gbc.weightx = 0; form.add(label("Email"), gbc);
+        gbc.gridx = 3; gbc.weightx = 0.4; form.add(emailField, gbc);
+        gbc.gridx = 4; gbc.weightx = 0; form.add(label("Phone"), gbc);
+        gbc.gridx = 5; gbc.weightx = 0.35; form.add(phoneField, gbc);
 
-        JPanel btnPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
-        JButton addBtn = new JButton("Add Student");
-        JButton updateBtn = new JButton("Update Student");
-        JButton deleteBtn = new JButton("Delete Student");
-        JButton clearBtn = new JButton("Clear");
+        JPanel btnPanel = new JPanel(new WrapLayout(FlowLayout.LEFT, 8, 2));
+        btnPanel.setOpaque(false);
+        ModernComponents.RoundedButton addBtn = ModernComponents.primaryButton("Add Student", Theme.ADMIN_PRIMARY, Theme.ADMIN_HOVER);
+        ModernComponents.RoundedButton updateBtn = ModernComponents.secondaryButton("Update Student");
+        ModernComponents.RoundedButton deleteBtn = ModernComponents.dangerButton("Delete");
+        ModernComponents.RoundedButton clearBtn = ModernComponents.secondaryButton("Clear");
 
         addBtn.addActionListener(e -> addStudent());
         updateBtn.addActionListener(e -> updateStudent());
@@ -76,10 +80,11 @@ public class StudentPanel extends JPanel {
         btnPanel.add(deleteBtn);
         btnPanel.add(clearBtn);
 
-        gbc.gridx = 0; gbc.gridy = 2; gbc.gridwidth = 6;
+        gbc.gridx = 0; gbc.gridy = 2; gbc.gridwidth = 6; gbc.weightx = 1;
         form.add(btnPanel, gbc);
 
-        add(form, BorderLayout.NORTH);
+        formCard.add(form, BorderLayout.CENTER);
+        add(formCard, BorderLayout.NORTH);
 
         // Split Pane: Students Table (top) + Intelligent Recommendations (bottom)
         tableModel = new DefaultTableModel(
@@ -88,7 +93,7 @@ public class StudentPanel extends JPanel {
             public boolean isCellEditable(int row, int column) { return false; }
         };
         table = new JTable(tableModel);
-        table.setRowHeight(24);
+        ModernComponents.styleTable(table, Theme.ADMIN_SOFT);
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         table.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting() && table.getSelectedRow() != -1) {
@@ -97,23 +102,35 @@ public class StudentPanel extends JPanel {
             }
         });
 
+        ModernComponents.RoundedPanel studentsCard = ModernComponents.createSectionCard("Registered Students");
+        studentsCard.add(ModernComponents.wrapScroll(table), BorderLayout.CENTER);
+
         recModel = new DefaultTableModel(
                 new Object[]{"Barcode", "Title", "Author", "Category", "Recommendation Reason"}, 0) {
             @Override
             public boolean isCellEditable(int row, int column) { return false; }
         };
         JTable recTable = new JTable(recModel);
-        recTable.setRowHeight(22);
+        ModernComponents.styleTable(recTable, Theme.ADMIN_SOFT);
 
-        JPanel recPanel = new JPanel(new BorderLayout());
-        recPanel.setBorder(BorderFactory.createTitledBorder("Intelligent Book Recommendations (for Selected Student)"));
-        recPanel.add(new JScrollPane(recTable), BorderLayout.CENTER);
+        ModernComponents.RoundedPanel recCard = ModernComponents.createSectionCard("Intelligent Book Recommendations (Selected Student)");
+        recCard.add(ModernComponents.wrapScroll(recTable), BorderLayout.CENTER);
 
-        JSplitPane splitPane = new JSplitPane(JSplitPane.VERTICAL_SPLIT, new JScrollPane(table), recPanel);
+        JSplitPane splitPane = new JSplitPane(JSplitPane.VERTICAL_SPLIT, studentsCard, recCard);
         splitPane.setResizeWeight(0.62);
+        splitPane.setBorder(null);
+        splitPane.setDividerSize(8);
+        splitPane.setBackground(Theme.BG_CANVAS);
         add(splitPane, BorderLayout.CENTER);
 
         refresh();
+    }
+
+    private JLabel label(String text) {
+        JLabel l = new JLabel(text);
+        l.setFont(Theme.FONT_SMALL_BOLD);
+        l.setForeground(Theme.TEXT_SECONDARY);
+        return l;
     }
 
     public void refresh() {
